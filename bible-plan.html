@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bible in One Year</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom Font */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Spinner for loading states */
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: #09f;
+            animation: spin 1s ease infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none; /* Hidden by default */
+            position: fixed;
+            z-index: 50;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.5); /* Dim background */
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            position: relative;
+            background-color: #fefefe;
+            margin: auto;
+            padding: 24px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .modal-close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .modal-close:hover,
+        .modal-close:focus {
+            color: #000;
+        }
+        
+        /* --- New Image Theme Styles --- */
+        #mainAppCard {
+            /* Smooth transition for background image changes */
+            transition: background-image 0.5s ease-in-out;
+        }
+        .theme-default-img {
+            background-color: #FFFFFF;
+            background-image: none;
+        }
+        .theme-gospels-img {
+            /* Images of Holy Land, Sea of Galilee, etc. */
+            background-image: url('https://source.unsplash.com/1024x768/?sea-of-galilee,israel-landscape');
+        }
+        .theme-acts-img {
+             /* Images of Roman roads, Mediterranean, etc. */
+            background-image: url('https://source.unsplash.com/1024x768/?ancient-roman-road,mediterranean-sea');
+        }
+        .theme-pauline-img {
+            /* Images of parchment, ancient Ephesus/Greece, etc. */
+            background-image: url('https://source.unsplash.com/1024x768/?parchment,ancient-ephesus');
+        }
+        .theme-general-img {
+            /* Images of scrolls, ancient letters, etc. */
+            background-image: url('https://source.unsplash.com/1024x768/?scroll,ancient-letter');
+        }
+        .theme-revelation-img {
+            /* Images of Patmos, Aegean Sea, etc. */
+            background-image: url('https://source.unsplash.com/1024x768/?patmos,aegean-sea');
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-2xl mx-auto">
+        <!-- 
+          MODIFICATION: 
+          - Removed padding (p-6 sm:p-8)
+          - Added relative, bg-cover, bg-center, and overflow-hidden
+        -->
+        <div id="mainAppCard" class="shadow-lg rounded-2xl relative bg-cover bg-center overflow-hidden">
+            <!-- 
+              NEW WRAPPER:
+              - This div adds the "frosted glass" overlay and re-applies the padding.
+              - It sits on top of the background image.
+            -->
+            <div class="relative z-10 bg-white/90 backdrop-blur-sm rounded-2xl p-6 sm:p-8">
+                <h1 class="text-3xl font-bold text-center text-gray-900 mb-2">Bible in One Year</h1>
+                <p class="text-center text-gray-500 mb-6">Daily readings from the Old & New Testaments.</p>
+
+                <!-- Day Display and Navigation -->
+                <div class="flex items-center justify-between mb-6">
+                    <button id="prevDay" class="bg-gray-200 text-gray-700 hover:bg-gray-300 rounded-lg px-4 py-2 font-medium transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+                        &larr; Prev
+                    </button>
+                    <div class="text-center">
+                        <h2 id="dayTitle" class="text-2xl font-bold text-indigo-600">Day 1</h2>
+                        <div id="dayDate" class="text-gray-500">January 1</div>
+                    </div>
+                    <button id="nextDay" class="bg-gray-200 text-gray-700 hover:bg-gray-300 rounded-lg px-4 py-2 font-medium transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+                        Next &rarr;
+                    </button>
+                </div>
+
+                <!-- Reading Passages -->
+                <div class="space-y-4 mb-6">
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+                        <h3 class="text-sm font-medium text-gray-500 mb-1">OLD TESTAMENT</h3>
+                        <p id="otPassage" class="text-xl font-semibold text-gray-800 cursor-pointer hover:text-indigo-600 transition-colors">
+                            Genesis 1-2
+                        </p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+                        <h3 class="text-sm font-medium text-gray-500 mb-1">NEW TESTAMENT</h3>
+                        <p id="ntPassage" class="text-xl font-semibold text-gray-800 cursor-pointer hover:text-indigo-600 transition-colors">
+                            Matthew 1
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Mark as Complete Button -->
+                <button id="markCompleteBtn" class="w-full bg-indigo-600 text-white font-medium py-3 rounded-lg shadow-md hover:bg-indigo-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50">
+                    Mark as Complete
+                </button>
+                <p id="completedTimestamp" class="text-center text-gray-500 text-xs mt-2 h-4"></p>
+
+                <!-- Jump To Section -->
+                <div class="mt-6 pt-6 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <button id="jumpToToday" class="w-full sm:w-auto bg-white text-indigo-600 border border-indigo-600 font-medium py-2 px-4 rounded-lg hover:bg-indigo-50 transition-colors duration-200">
+                        Jump to Today
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <label for="dayInput" class="text-gray-600 font-medium">Go to Day:</label>
+                        <input type="number" id="dayInput" min="1" max="365" class="w-20 p-2 border border-gray-300 rounded-lg text-center focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button id="jumpToDayBtn" class="bg-indigo-100 text-indigo-700 hover:bg-indigo-200 rounded-lg px-4 py-2 font-medium transition-colors duration-200">
+                            Go
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- This closing div is for the new content wrapper -->
+        </div>
+    </div>
+
+    <!-- Reading Modal -->
+    <div id="readingModal" class="modal">
+        <div class="modal-content">
+            <span id="modalCloseBtn" class="modal-close">&times;</span>
+            <h2 id="modalTitle" class="text-2xl font-bold text-gray-900 mb-4">Reading Passage</h2>
+            
+            <!-- Loading Spinner -->
+            <div id="modalSpinner" class="flex justify-center items-center h-48">
+                <div class="spinner"></div>
+            </div>
+
+            <!-- Content -->
+            <div id="modalContent" class="hidden">
+                <div id="modalText" class="prose max-w-none text-gray-700 mb-4" style="max-height: 45vh; overflow-y: auto;">
+                    <p>Loading text...</p>
+                </div>
+                <button id="readAloudBtn" class="w-full bg-green-600 text-white font-medium py-3 rounded-lg shadow-md hover:bg-green-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-opacity-50 disabled:opacity-50 disabled:cursor-wait">
+                    Read Aloud
+                </button>
+                <p id="ttsStatus" class="text-center text-gray-500 text-xs mt-2 h-4"></p>
+            </div>
+            
+            <!-- Error Message -->
+            <div id="modalError" class="hidden text-center text-red-600 bg-red-50 p-4 rounded-lg">
+                <p id="modalErrorText"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA: Bible Reading Plan ---
+        // This array contains all 365 days of reading.
+        const readingPlan = [
+            { ot: "Genesis 1-2", nt: "Matthew 1" },
+            { ot: "Genesis 3-5", nt: "Matthew 2" },
+            { ot: "Genesis 6-8", nt: "Matthew 3" },
+            { ot: "Genesis 9-11", nt: "Matthew 4" },
+            { ot: "Genesis 12-14", nt: "Matthew 5:1-26" },
+            { ot: "Genesis 15-17", nt: "Matthew 5:27-48" },
+            { ot: "Genesis 18-19", nt: "Matthew 6" },
+            { ot: "Genesis 20-22", nt: "Matthew 7" },
+            { ot: "Genesis 23-24", nt: "Matthew 8" },
+            { ot: "Genesis 25-26", nt: "Matthew 9:1-17" },
+            { ot: "Genesis 27-28", nt: "Matthew 9:18-38" },
+            { ot: "Genesis 29-30", nt: "Matthew 10:1-23" },
+            { ot: "Genesis 31-32", nt: "Matthew 10:24-42" },
+            { ot: "Genesis 33-35", nt: "Matthew 11" },
+            { ot: "Genesis 36-37", nt: "Matthew 12:1-21" },
+            { ot: "Genesis 38-40", nt: "Matthew 12:22-50" },
+            { ot: "Genesis 41", nt: "Matthew 13:1-32" },
+            { ot: "Genesis 42-43", nt: "Matthew 13:33-58" },
+            { ot: "Genesis 44-45", nt: "Matthew 14:1-21" },
+            { ot: "Genesis 46-48", nt: "Matthew 14:22-36" },
+            { ot: "Genesis 49-50", nt: "Matthew 15:1-20" },
+            { ot: "Exodus 1-3", nt: "Matthew 15:21-39" },
+            { ot: "Exodus 4-6", nt: "Matthew 16" },
+            { ot: "Exodus 7-8", nt: "Matthew 17" },
+            { ot: "Exodus 9-11", nt: "Matthew 18" },
+            { ot: "Exodus 12-13", nt: "Matthew 19" },
+            { ot: "Exodus 14-15", nt: "Matthew 20" },
+            { ot: "Exodus 16-18", nt: "Matthew 21:1-22" },
+            { ot: "Exodus 19-20", nt: "Matthew 21:23-46" },
+            { ot: "Exodus 21-22", nt: "Matthew 22:1-22" },
+            { ot: "Exodus 23-24", nt: "Matthew 22:23-46" },
+            { ot: "Exodus 25-26", nt: "Matthew 23" },
+            { ot: "Exodus 27-28", nt: "Matthew 24:1-28" },
+            { ot: "Exodus 29-30", nt: "Matthew 24:29-51" },
+            { ot: "Exodus 31-33", nt: "Matthew 25:1-30" },
+            { ot: "Exodus 34-35", nt: "Matthew 25:31-46" },
+            { ot: "Exodus 36-38", nt: "Matthew 26:1-35" },
+            { ot: "Exodus 39-40", nt: "Matthew 26:36-75" },
+            { ot: "Leviticus 1-3", nt: "Matthew 27:1-31" },
+            { ot: "Leviticus 4-5", nt: "Matthew 27:32-66" },
+            { ot: "Leviticus 6-7", nt: "Matthew 28" },
+            { ot: "Leviticus 8-10", nt: "Mark 1:1-28" },
+            { ot: "Leviticus 11-12", nt: "Mark 1:29-45" },
+            { ot: "Leviticus 13", nt: "Mark 2" },
+            { ot: "Leviticus 14", nt: "Mark 3:1-19" },
+            { ot: "Leviticus 15-16", nt: "Mark 3:20-35" },
+            { ot: "Leviticus 17-18", nt: "Mark 4:1-20" },
+            { ot: "Leviticus 19", nt: "Mark 4:21-41" },
+            { ot: "Leviticus 20-21", nt: "Mark 5:1-20" },
+            { ot: "Leviticus 22-23", nt: "Mark 5:21-43" },
+            { ot: "Leviticus 24-25", nt: "Mark 6:1-29" },
+            { ot: "Leviticus 26", nt: "Mark 6:30-56" },
+            { ot: "Leviticus 27", nt: "Mark 7:1-13" },
+            { ot: "Numbers 1-2", nt: "Mark 7:14-37" },
+            { ot: "Numbers 3-4", nt: "Mark 8:1-21" },
+            { ot: "Numbers 5-6", nt: "Mark 8:22-38" },
+            { ot: "Numbers 7", nt: "Mark 9:1-29" },
+            { ot: "Numbers 8-10", nt: "Mark 9:30-50" },
+            { ot: "Numbers 11-13", nt: "Mark 10:1-31" },
+            { ot: "Numbers 14-15", nt: "Mark 10:32-52" },
+            { ot: "Numbers 16-17", nt: "Mark 11:1-18" },
+            { ot: "Numbers 18-20", nt: "Mark 11:19-33" },
+            { ot: "Numbers 21-22", nt: "Mark 12:1-27" },
+            { ot: "Numbers 23-25", nt: "Mark 12:28-44" },
+            { ot: "Numbers 26-27", nt: "Mark 13:1-13" },
+            { ot: "Numbers 28-29", nt: "Mark 13:14-37" },
+            { ot: "Numbers 30-31", nt: "Mark 14:1-21" },
+            { ot: "Numbers 32-33", nt: "Mark 14:22-52" },
+            { ot: "Numbers 34-36", nt: "Mark 14:53-72" },
+            { ot: "Deuteronomy 1-2", nt: "Mark 15:1-47" },
+            { ot: "Deuteronomy 3-4", nt: "Mark 16" },
+            { ot: "Deuteronomy 5-7", nt: "Luke 1:1-25" },
+            { ot: "Deuteronomy 8-10", nt: "Luke 1:26-56" },
+            { ot: "Deuteronomy 11-12", nt: "Luke 1:57-80" },
+            { ot: "Deuteronomy 13-15", nt: "Luke 2:1-24" },
+            { ot: "Deuteronomy 16-18", nt: "Luke 2:25-52" },
+            { ot: "Deuteronomy 19-21", nt: "Luke 3" },
+            { ot: "Deuteronomy 22-23", nt: "Luke 4:1-30" },
+            { ot: "Deuteronomy 24-27", nt: "Luke 4:31-44" },
+            { ot: "Deuteronomy 28", nt: "Luke 5:1-16" },
+            { ot: "Deuteronomy 29-30", nt: "Luke 5:17-39" },
+            { ot: "Deuteronomy 31-32", nt: "Luke 6:1-26" },
+            { ot: "Deuteronomy 33-34", nt: "Luke 6:27-49" },
+            { ot: "Joshua 1-3", nt: "Luke 7:1-30" },
+            { ot: "Joshua 4-5", nt: "Luke 7:31-50" },
+            { ot: "Joshua 6-7", nt: "Luke 8:1-21" },
+            { ot: "Joshua 8-9", nt: "Luke 8:22-56" },
+            { ot: "Joshua 10-11", nt: "Luke 9:1-17" },
+            { ot: "Joshua 12-13", nt: "Luke 9:18-36" },
+            { ot: "Joshua 14-15", nt: "Luke 9:37-62" },
+            { ot: "Joshua 16-18", nt: "Luke 10:1-24" },
+            { ot: "Joshua 19-21", nt: "Luke 10:25-42" },
+            { ot: "Joshua 22-24", nt: "Luke 11:1-28" },
+            { ot: "Judges 1-2", nt: "Luke 11:29-54" },
+            { ot: "Judges 3-5", nt: "Luke 12:1-34" },
+            { ot: "Judges 6-7", nt: "Luke 12:35-59" },
+            { ot: "Judges 8", nt: "Luke 13:1-21" },
+            { ot: "Judges 9-10", nt: "Luke 13:22-35" },
+            { ot: "Judges 11-12", nt: "Luke 14:1-24" },
+            { ot: "Judges 13-15", nt: "Luke 14:25-35" },
+            { ot: "Judges 16-18", nt: "Luke 15" },
+            { ot: "Judges 19-21", nt: "Luke 16" },
+            { ot: "Ruth 1-4", nt: "Luke 17:1-19" },
+            { ot: "1 Samuel 1-3", nt: "Luke 17:20-37" },
+            { ot: "1 Samuel 4-7", nt: "Luke 18:1-23" },
+            { ot: "1 Samuel 8-10", nt: "Luke 18:24-43" },
+            { ot: "1 Samuel 11-13", nt: "Luke 19:1-27" },
+            { ot: "1 Samuel 14", nt: "Luke 19:28-48" },
+            { ot: "1 Samuel 15-16", nt: "Luke 20:1-26" },
+            { ot: "1 Samuel 17", nt: "Luke 20:27-47" },
+            { ot: "1 Samuel 18-19", nt: "Luke 21:1-19" },
+            { ot: "1 Samuel 20-21", nt: "Luke 21:20-38" },
+            { ot: "1 Samuel 22-24", nt: "Luke 22:1-30" },
+            { ot: "1 Samuel 25-26", nt: "Luke 22:31-53" },
+            { ot: "1 Samuel 27-29", nt: "Luke 22:54-71" },
+            { ot: "1 Samuel 30-31", nt: "Luke 23:1-25" },
+            { ot: "2 Samuel 1-2", nt: "Luke 23:26-56" },
+            { ot: "2 Samuel 3-5", nt: "Luke 24:1-35" },
+            { ot: "2 Samuel 6-7", nt: "Luke 24:36-53" },
+            { ot: "2 Samuel 8-10", nt: "John 1:1-28" },
+            { ot: "2 Samuel 11-12", nt: "John 1:29-51" },
+            { ot: "2 Samuel 13-14", nt: "John 2" },
+            { ot: "2 Samuel 15-16", nt: "John 3:1-21" },
+            { ot: "2 Samuel 17-18", nt: "John 3:22-36" },
+            { ot: "2 Samuel 19-20", nt: "John 4:1-30" },
+            { ot: "2 Samuel 21-22", nt: "John 4:31-54" },
+            { ot: "2 Samuel 23-24", nt: "John 5:1-24" },
+            { ot: "1 Kings 1", nt: "John 5:25-47" },
+            { ot: "1 Kings 2-3", nt: "John 6:1-21" },
+            { ot: "1 Kings 4-6", nt: "John 6:22-44" },
+            { ot: "1 Kings 7", nt: "John 6:45-71" },
+            { ot: "1 Kings 8", nt: "John 7:1-27" },
+            { ot: "1 Kings 9-10", nt: "John 7:28-53" },
+            { ot: "1 Kings 11-12", nt: "John 8:1-20" },
+            { ot: "1 Kings 13-14", nt: "John 8:21-38" },
+            { ot: "1 Kings 15-17", nt: "John 8:39-59" },
+            { ot: "1 Kings 18-19", nt: "John 9:1-23" },
+            { ot: "1 Kings 20-21", nt: "John 9:24-41" },
+            { ot: "1 Kings 22", nt: "John 10:1-21" },
+            { ot: "2 Kings 1-3", nt: "John 10:22-42" },
+            { ot: "2 Kings 4-5", nt: "John 11:1-29" },
+            { ot: "2 Kings 6-7", nt: "John 11:30-57" },
+            { ot: "2 Kings 8-9", nt: "John 12:1-19" },
+            { ot: "2 Kings 10-12", nt: "John 12:20-50" },
+            { ot: "2 Kings 13-14", nt: "John 13:1-30" },
+            { ot: "2 Kings 15-16", nt: "John 13:31-38" },
+            { ot: "2 Kings 17-18", nt: "John 14" },
+            { ot: "2 Kings 19-20", nt: "John 15" },
+            { ot: "2 Kings 21-23", nt: "John 16" },
+            { ot: "2 Kings 24-25", nt: "John 17" },
+            { ot: "1 Chronicles 1-2", nt: "John 18:1-18" },
+            { ot: "1 Chronicles 3-5", nt: "John 18:19-40" },
+            { ot: "1 Chronicles 6", nt: "John 19:1-22" },
+            { ot: "1 Chronicles 7-8", nt: "John 19:23-42" },
+            { ot: "1 Chronicles 9-10", nt: "John 20:1-18" },
+            { ot: "1 Chronicles 11-13", nt: "John 20:19-31" },
+            { ot: "1 Chronicles 14-16", nt: "John 21" },
+            { ot: "1 Chronicles 17-19", nt: "Acts 1" },
+            { ot: "1 Chronicles 20-22", nt: "Acts 2:1-21" },
+            { ot: "1 Chronicles 23-25", nt: "Acts 2:22-47" },
+            { ot: "1 Chronicles 26-27", nt: "Acts 3" },
+            { ot: "1 Chronicles 28-29", nt: "Acts 4:1-22" },
+            { ot: "2 Chronicles 1-3", nt: "Acts 4:23-37" },
+            { ot: "2 Chronicles 4-6", nt: "Acts 5:1-21" },
+            { ot: "2 Chronicles 7-9", nt: "Acts 5:22-42" },
+            { ot: "2 Chronicles 10-12", nt: "Acts 6" },
+            { ot: "2 Chronicles 13-15", nt: "Acts 7:1-29" },
+            { ot: "2 Chronicles 16-18", nt: "Acts 7:30-60" },
+            { ot: "2 Chronicles 19-20", nt: "Acts 8:1-25" },
+            { ot: "2 Chronicles 21-23", nt: "Acts 8:26-40" },
+            { ot: "2 Chronicles 24-25", nt: "Acts 9:1-22" },
+            { ot: "2 Chronicles 26-28", nt: "Acts 9:23-43" },
+            { ot: "2 Chronicles 29-30", nt: "Acts 10:1-23" },
+            { ot: "2 Chronicles 31-32", nt: "Acts 10:24-48" },
+            { ot: "2 Chronicles 33-34", nt: "Acts 11" },
+            { ot: "2 Chronicles 35-36", nt: "Acts 12" },
+            { ot: "Ezra 1-2", nt: "Acts 13:1-25" },
+            { ot: "Ezra 3-5", nt: "Acts 13:26-52" },
+            { ot: "Ezra 6-7", nt: "Acts 14" },
+            { ot: "Ezra 8-10", nt: "Acts 15:1-21" },
+            { ot: "Nehemiah 1-3", nt: "Acts 15:22-41" },
+            { ot: "Nehemiah 4-6", nt: "Acts 16:1-15" },
+            { ot: "Nehemiah 7", nt: "Acts 16:16-40" },
+            { ot: "Nehemiah 8-9", nt: "Acts 17:1-15" },
+            { ot: "Nehemiah 10-11", nt: "Acts 17:16-34" },
+            { ot: "Nehemiah 12-13", nt: "Acts 18" },
+            { ot: "Esther 1-2", nt: "Acts 19:1-20" },
+            { ot: "Esther 3-5", nt: "Acts 19:21-41" },
+            { ot: "Esther 6-8", nt: "Acts 20:1-16" },
+            { ot: "Esther 9-10", nt: "Acts 20:17-38" },
+            { ot: "Job 1-3", nt: "Acts 21:1-17" },
+            { ot: "Job 4-6", nt: "Acts 21:18-40" },
+            { ot: "Job 7-9", nt: "Acts 22" },
+            { ot: "Job 10-12", nt: "Acts 23:1-15" },
+            { ot: "Job 13-15", nt: "Acts 23:16-35" },
+            { ot: "Job 16-18", nt: "Acts 24" },
+            { ot: "Job 19-21", nt: "Acts 25" },
+            { ot: "Job 22-24", nt: "Acts 26" },
+            { ot: "Job 25-27", nt: "Acts 27:1-26" },
+            { ot: "Job 28-29", nt: "Acts 27:27-44" },
+            { ot: "Job 30-31", nt: "Acts 28" },
+            { ot: "Job 32-33", nt: "Romans 1" },
+            { ot: "Job 34-35", nt: "Romans 2" },
+            { ot: "Job 36-37", nt: "Romans 3" },
+            { ot: "Job 38-39", nt: "Romans 4" },
+            { ot: "Job 40-42", nt: "Romans 5" },
+            { ot: "Psalm 1-3", nt: "Romans 6" },
+            { ot: "Psalm 4-6", nt: "Romans 7" },
+            { ot: "Psalm 7-8", nt: "Romans 8:1-21" },
+            { ot: "Psalm 9-10", nt: "Romans 8:22-39" },
+            { ot: "Psalm 11-13", nt: "Romans 9:1-15" },
+            { ot: "Psalm 14-16", nt: "Romans 9:16-33" },
+            { ot: "Psalm 17", nt: "Romans 10" },
+            { ot: "Psalm 18", nt: "Romans 11:1-18" },
+            { ot: "Psalm 19-21", nt: "Romans 11:19-36" },
+            { ot: "Psalm 22-23", nt: "Romans 12" },
+            { ot: "Psalm 24-26", nt: "Romans 13" },
+            { ot: "Psalm 27-29", nt: "Romans 14" },
+            { ot: "Psalm 30-31", nt: "Romans 15:1-13" },
+            { ot: "Psalm 32-33", nt: "Romans 15:14-33" },
+            { ot: "Psalm 34", nt: "Romans 16" },
+            { ot: "Psalm 35", nt: "1 Corinthians 1" },
+            { ot: "Psalm 36-37", nt: "1 Corinthians 2" },
+            { ot: "Psalm 38-39", nt: "1 Corinthians 3" },
+            { ot: "Psalm 40-42", nt: "1 Corinthians 4" },
+            { ot: "Psalm 43-45", nt: "1 Corinthians 5" },
+            { ot: "Psalm 46-48", nt: "1 Corinthians 6" },
+            { ot: "Psalm 49-50", nt: "1 Corinthians 7:1-19" },
+            { ot: "Psalm 51-53", nt: "1 Corinthians 7:20-40" },
+            { ot: "Psalm 54-56", nt: "1 Corinthians 8" },
+            { ot: "Psalm 57-59", nt: "1 Corinthians 9" },
+            { ot: "Psalm 60-62", nt: "1 Corinthians 10:1-17" },
+            { ot: "Psalm 63-65", nt: "1 Corinthians 10:18-33" },
+            { ot: "Psalm 66-67", nt: "1 Corinthians 11:1-16" },
+            { ot: "Psalm 68", nt: "1 Corinthians 11:17-34" },
+            { ot: "Psalm 69-70", nt: "1 Corinthians 12" },
+            { ot: "Psalm 71-72", nt: "1 Corinthians 13" },
+            { ot: "Psalm 73-74", nt: "1 Corinthians 14:1-20" },
+            { ot: "Psalm 75-77", nt: "1 Corinthians 14:21-40" },
+            { ot: "Psalm 78", nt: "1 Corinthians 15:1-34" },
+            { ot: "Psalm 79-80", nt: "1 Corinthians 15:35-58" },
+            { ot: "Psalm 81-83", nt: "1 Corinthians 16" },
+            { ot: "Psalm 84-86", nt: "2 Corinthians 1" },
+            { ot: "Psalm 87-88", nt: "2 Corinthians 2" },
+            { ot: "Psalm 89", nt: "2 Corinthians 3" },
+            { ot: "Psalm 90-91", nt: "2 Corinthians 4" },
+            { ot: "Psalm 92-94", nt: "2 Corinthians 5" },
+            { ot: "Psalm 95-97", nt: "2 Corinthians 6" },
+            { ot: "Psalm 98-100", nt: "2 Corinthians 7" },
+            { ot: "Psalm 101-102", nt: "2 Corinthians 8" },
+            { ot: "Psalm 103", nt: "2 Corinthians 9" },
+            { ot: "Psalm 104", nt: "2 Corinthians 10" },
+            { ot: "Psalm 105", nt: "2 Corinthians 11:1-15" },
+            { ot: "Psalm 106", nt: "2 Corinthians 11:16-33" },
+            { ot: "Psalm 107", nt: "2 Corinthians 12" },
+            { ot: "Psalm 108-109", nt: "2 Corinthians 13" },
+            { ot: "Psalm 110-112", nt: "Galatians 1" },
+            { ot: "Psalm 113-115", nt: "Galatians 2" },
+            { ot: "Psalm 116-117", nt: "Galatians 3" },
+            { ot: "Psalm 118", nt: "Galatians 4" },
+            { ot: "Psalm 119:1-48", nt: "Galatians 5" },
+            { ot: "Psalm 119:49-104", nt: "Galatians 6" },
+            { ot: "Psalm 119:105-176", nt: "Ephesians 1" },
+            { ot: "Psalm 120-123", nt: "Ephesians 2" },
+            { ot: "Psalm 124-127", nt: "Ephesians 3" },
+            { ot: "Psalm 128-131", nt: "Ephesians 4:1-16" },
+            { ot: "Psalm 132-135", nt: "Ephesians 4:17-32" },
+            { ot: "Psalm 136-138", nt: "Ephesians 5:1-16" },
+            { ot: "Psalm 139-141", nt: "Ephesians 5:17-33" },
+            { ot: "Psalm 142-144", nt: "Ephesians 6" },
+            { ot: "Psalm 145-147", nt: "Philippians 1" },
+            { ot: "Psalm 148-150", nt: "Philippians 2" },
+            { ot: "Proverbs 1-2", nt: "Philippians 3" },
+            { ot: "Proverbs 3-4", nt: "Philippians 4" },
+            { ot: "Proverbs 5-6", nt: "Colossians 1" },
+            { ot: "Proverbs 7-8", nt: "Colossians 2" },
+            { ot: "Proverbs 9-10", nt: "Colossians 3" },
+            { ot: "Proverbs 11-12", nt: "Colossians 4" },
+            { ot: "Proverbs 13-14", nt: "1 Thessalonians 1" },
+            { ot: "Proverbs 15-16", nt: "1 Thessalonians 2" },
+            { ot: "Proverbs 17-18", nt: "1 Thessalonians 3" },
+            { ot: "Proverbs 19-20", nt: "1 Thessalonians 4" },
+            { ot: "Proverbs 21-22", nt: "1 Thessalonians 5" },
+            { ot: "Proverbs 23-24", nt: "2 Thessalonians 1" },
+            { ot: "Proverbs 25-26", nt: "2 Thessalonians 2" },
+            { ot: "Proverbs 27-28", nt: "2 Thessalonians 3" },
+            { ot: "Proverbs 29-31", nt: "1 Timothy 1" },
+            { ot: "Ecclesiastes 1-3", nt: "1 Timothy 2" },
+            { ot: "Ecclesiastes 4-6", nt: "1 Timothy 3" },
+            { ot: "Ecclesiastes 7-9", nt: "1 Timothy 4" },
+            { ot: "Ecclesiastes 10-12", nt: "1 Timothy 5" },
+            { ot: "Song of Solomon 1-4", nt: "1 Timothy 6" },
+            { ot: "Song of Solomon 5-8", nt: "2 Timothy 1" },
+            { ot: "Isaiah 1-2", nt: "2 Timothy 2" },
+            { ot: "Isaiah 3-4", nt: "2 Timothy 3" },
+            { ot: "Isaiah 5-6", nt: "2 Timothy 4" },
+            { ot: "Isaiah 7-8", nt: "Titus 1" },
+            { ot: "Isaiah 9-10", nt: "Titus 2" },
+            { ot: "Isaiah 11-13", nt: "Titus 3" },
+            { ot: "Isaiah 14-16", nt: "Philemon" },
+            { ot: "Isaiah 17-19", nt: "Hebrews 1" },
+            { ot: "Isaiah 20-22", nt: "Hebrews 2" },
+            { ot: "Isaiah 23-25", nt: "Hebrews 3" },
+            { ot: "Isaiah 26-27", nt: "Hebrews 4" },
+            { ot: "Isaiah 28-29", nt: "Hebrews 5" },
+            { ot: "Isaiah 30-31", nt: "Hebrews 6" },
+            { ot: "Isaiah 32-33", nt: "Hebrews 7" },
+            { ot: "Isaiah 34-36", nt: "Hebrews 8" },
+            { ot: "Isaiah 37-38", nt: "Hebrews 9:1-14" },
+            { ot: "Isaiah 39-40", nt: "Hebrews 9:15-28" },
+            { ot: "Isaiah 41-42", nt: "Hebrews 10:1-18" },
+            { ot: "Isaiah 43-44", nt: "Hebrews 10:19-39" },
+            { ot: "Isaiah 45-47", nt: "Hebrews 11:1-16" },
+            { ot: "Isaiah 48-49", nt: "Hebrews 11:17-40" },
+            { ot: "Isaiah 50-52", nt: "Hebrews 12" },
+            { ot: "Isaiah 53-55", nt: "Hebrews 13" },
+            { ot: "Isaiah 56-58", nt: "James 1" },
+            { ot: "Isaiah 59-61", nt: "James 2" },
+            { ot: "Isaiah 62-64", nt: "James 3" },
+            { ot: "Isaiah 65-66", nt: "James 4" },
+            { ot: "Jeremiah 1-2", nt: "James 5" },
+            { ot: "Jeremiah 3-5", nt: "1 Peter 1" },
+            { ot: "Jeremiah 6-8", nt: "1 Peter 2" },
+            { ot: "Jeremiah 9-11", nt: "1 Peter 3" },
+            { ot: "Jeremiah 12-14", nt: "1 Peter 4" },
+            { ot: "Jeremiah 15-17", nt: "1 Peter 5" },
+            { ot: "Jeremiah 18-20", nt: "2 Peter 1" },
+            { ot: "Jeremiah 21-22", nt: "2 Peter 2" },
+            { ot: "Jeremiah 23-24", nt: "2 Peter 3" },
+            { ot: "Jeremiah 25-26", nt: "1 John 1" },
+            { ot: "Jeremiah 27-28", nt: "1 John 2" },
+            { ot: "Jeremiah 29-30", nt: "1 John 3" },
+            { ot: "Jeremiah 31", nt: "1 John 4" },
+            { ot: "Jeremiah 32-33", nt: "1 John 5" },
+            { ot: "Jeremiah 34-36", nt: "2 John" },
+            { ot: "Jeremiah 37-39", nt: "3 John" },
+            { ot: "Jeremiah 40-42", nt: "Jude" },
+            { ot: "Jeremiah 43-45", nt: "Revelation 1" },
+            { ot: "Jeremiah 46-48", nt: "Revelation 2" },
+            { ot: "Jeremiah 49-50", nt: "Revelation 3" },
+            { ot: "Jeremiah 51", nt: "Revelation 4" },
+            { ot: "Jeremiah 52", nt: "Revelation 5" },
+            { ot: "Lamentations 1-2", nt: "Revelation 6" },
+            { ot: "Lamentations 3", nt: "Revelation 7" },
+            { ot: "Lamentations 4-5", nt: "Revelation 8" },
+            { ot: "Ezekiel 1-3", nt: "Revelation 9" },
+            { ot: "Ezekiel 4-7", nt: "Revelation 10" },
+            { ot: "Ezekiel 8-10", nt: "Revelation 11" },
+            { ot: "Ezekiel 11-13", nt: "Revelation 12" },
+            { ot: "Ezekiel 14-15", nt: "Revelation 13" },
+            { ot: "Ezekiel 16", nt: "Revelation 14" },
+            { ot: "Ezekiel 17-19", nt: "Revelation 15" },
+            { ot: "Ezekiel 20-21", nt: "Revelation 16" },
+            { ot: "Ezekiel 22-23", nt: "Revelation 17" },
+            { ot: "Ezekiel 24-26", nt: "Revelation 18" },
+            { ot: "Ezekiel 27-29", nt: "Revelation 19" },
+            { ot: "Ezekiel 30-32", nt: "Revelation 20" },
+            { ot: "Ezekiel 33-34", nt: "Revelation 21" },
+            { ot: "Ezekiel 35-37", nt: "Revelation 22" },
+            { ot: "Ezekiel 38-39", nt: "Matthew 1" }, // Example: Start over or add filler
+            { ot: "Ezekiel 40-41", nt: "Matthew 2" },
+            { ot: "Ezekiel 42-44", nt: "Matthew 3" },
+            { ot: "Ezekiel 45-46", nt: "Matthew 4" },
+            { ot: "Ezekiel 47-48", nt: "Matthew 5:1-26" },
+            { ot: "Daniel 1-2", nt: "Matthew 5:27-48" },
+            { ot: "Daniel 3-4", nt: "Matthew 6" },
+            { ot: "Daniel 5-6", nt: "Matthew 7" },
+            { ot: "Daniel 7-8", nt: "Matthew 8" },
+            { ot: "Daniel 9-10", nt: "Matthew 9:1-17" },
+            { ot: "Daniel 11-12", nt: "Matthew 9:18-38" },
+            { ot: "Hosea 1-4", nt: "Matthew 10:1-23" },
+            { ot: "Hosea 5-8", nt: "Matthew 10:24-42" },
+            { ot: "Hosea 9-11", nt: "Matthew 11" },
+            { ot: "Hosea 12-14", nt: "Matthew 12:1-21" },
+            { ot: "Joel", nt: "Matthew 12:22-50" },
+            { ot: "Amos 1-3", nt: "Matthew 13:1-32" },
+            { ot: "Amos 4-6", nt: "Matthew 13:33-58" },
+            { ot: "Amos 7-9", nt: "Matthew 14:1-21" },
+            { ot: "Obadiah", nt: "Matthew 14:22-36" },
+            { ot: "Jonah", nt: "Matthew 15:1-20" },
+            { ot: "Micah 1-3", nt: "Matthew 15:21-39" },
+            { ot: "Micah 4-5", nt: "Matthew 16" },
+            { ot: "Micah 6-7", nt: "Matthew 17" },
+            { ot: "Nahum", nt: "Matthew 18" },
+            { ot: "Habakkuk", nt: "Matthew 19" },
+            { ot: "Zephaniah", nt: "Matthew 20" },
+            { ot: "Haggai", nt: "Matthew 21:1-22" },
+            { ot: "Zechariah 1-4", nt: "Matthew 21:23-46" },
+            { ot: "Zechariah 5-8", nt: "Matthew 22:1-22" },
+            { ot: "Zechariah 9-12", nt: "Matthew 22:23-46" },
+            { ot: "Zechariah 13-14", nt: "Matthew 23" },
+            { ot: "Malachi", nt: "Matthew 24:1-28" }
+        ];
+
+        // --- App State ---
+        let currentDay = 1; // Start at Day 1
+        let completedDays = {}; // Object to store completion status
+        let currentAudio = null; // To manage the audio object
+        let currentAudioContext = null; // To manage the audio context
+        let currentSource = null; // To manage the audio source
+
+        // --- API Keys & URLs ---
+        // Backend endpoint for Text-to-Speech
+        const ttsApiEndpoint = "/api/tts";
+        const bibleApiUrl = "https://bible-api.com/";
+
+        // --- DOM Elements ---
+        const dayTitle = document.getElementById('dayTitle');
+        const dayDate = document.getElementById('dayDate');
+        const otPassage = document.getElementById('otPassage');
+        const ntPassage = document.getElementById('ntPassage');
+        const prevDayBtn = document.getElementById('prevDay');
+        const nextDayBtn = document.getElementById('nextDay');
+        const markCompleteBtn = document.getElementById('markCompleteBtn');
+        const completedTimestamp = document.getElementById('completedTimestamp');
+        const jumpToTodayBtn = document.getElementById('jumpToToday');
+        const dayInput = document.getElementById('dayInput');
+        const jumpToDayBtn = document.getElementById('jumpToDayBtn');
+        const mainAppCard = document.getElementById('mainAppCard'); // Get the app card
+
+        // Modal DOM Elements
+        const readingModal = document.getElementById('readingModal');
+        const modalCloseBtn = document.getElementById('modalCloseBtn');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalSpinner = document.getElementById('modalSpinner');
+        const modalContent = document.getElementById('modalContent');
+        const modalText = document.getElementById('modalText');
+        const readAloudBtn = document.getElementById('readAloudBtn');
+        const ttsStatus = document.getElementById('ttsStatus');
+        const modalError = document.getElementById('modalError');
+        const modalErrorText = document.getElementById('modalErrorText');
+
+        // --- Theme Definitions ---
+        const allThemes = ['theme-default-img', 'theme-gospels-img', 'theme-acts-img', 'theme-pauline-img', 'theme-general-img', 'theme-revelation-img'];
+
+
+        // --- Functions ---
+
+        /**
+         * Calculates the current day of the year (1-365).
+         */
+        function getDayOfYear() {
+            const now = new Date();
+            const start = new Date(now.getFullYear(), 0, 0);
+            const diff = now - start;
+            const oneDay = 1000 * 60 * 60 * 24;
+            const day = Math.floor(diff / oneDay);
+            return day;
+        }
+
+        /**
+         * Formats a day number (1-365) into a date string (e.g., "January 1").
+         */
+        function getDateString(dayOfYear) {
+            const date = new Date(new Date().getFullYear(), 0); // Start of the year
+            date.setDate(dayOfYear); // Set to the specific day
+            return date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+        }
+
+        /**
+         * Loads completion data from localStorage.
+         */
+        function loadProgress() {
+            const data = localStorage.getItem('biblePlanProgress');
+            if (data) {
+                completedDays = JSON.parse(data);
+            }
+        }
+
+        /**
+         * Saves completion data to localStorage.
+         */
+        function saveProgress() {
+            localStorage.setItem('biblePlanProgress', JSON.stringify(completedDays));
+        }
+
+        /**
+         * Updates the UI for the "Mark as Complete" button.
+         */
+        function updateCompletionStatus(day) {
+            if (completedDays[day]) {
+                markCompleteBtn.textContent = 'Completed ✓';
+                markCompleteBtn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+                markCompleteBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+                
+                // Format and display the timestamp
+                const timestamp = new Date(completedDays[day]);
+                completedTimestamp.textContent = `Completed on: ${timestamp.toLocaleString()}`;
+            } else {
+                markCompleteBtn.textContent = 'Mark as Complete';
+                markCompleteBtn.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+                markCompleteBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+                completedTimestamp.textContent = ''; // Clear timestamp
+            }
+        }
+
+        /**
+         * Gets the appropriate theme class based on the New Testament book.
+         */
+        function getThemeForPassage(ntPassage) {
+            // Get the book name (e.g., "Matthew" from "Matthew 1:1-26")
+            const book = ntPassage.split(' ')[0];
+            
+            switch (book) {
+                // Gospels
+                case 'Matthew':
+                case 'Mark':
+                case 'Luke':
+                case 'John':
+                    return 'theme-gospels-img';
+                
+                // History
+                case 'Acts':
+                    return 'theme-acts-img';
+
+                // Pauline Epistles
+                case 'Romans':
+                case '1 Corinthians':
+                case '2 Corinthians':
+                case 'Galatians':
+                case 'Ephesians':
+                case 'Philippians':
+                case 'Colossians':
+                case '1 Thessalonians':
+                case '2 Thessalonians':
+                case '1 Timothy':
+                case '2 Timothy':
+                case 'Titus':
+                case 'Philemon':
+                    return 'theme-pauline-img';
+
+                // General Epistles
+                case 'Hebrews':
+                case 'James':
+                case '1 Peter':
+                case '2 Peter':
+                case '1 John':
+                case '2 John':
+                case '3 John':
+                case 'Jude':
+                    return 'theme-general-img';
+
+                // Apocalyptic
+                case 'Revelation':
+                    return 'theme-revelation-img';
+
+                // Default
+                default:
+                    return 'theme-default-img';
+            }
+        }
+
+        /**
+         * Updates the UI to display the reading for a specific day.
+         */
+        function displayDay(day) {
+            // Ensure day is within bounds (1-365)
+            if (day < 1) day = 1;
+            if (day > 365) day = 365;
+            
+            currentDay = day;
+            const dayIndex = day - 1;
+            const plan = readingPlan[dayIndex];
+
+            // Update text content
+            dayTitle.textContent = `Day ${day}`;
+            dayDate.textContent = getDateString(day);
+            otPassage.textContent = plan.ot;
+            ntPassage.textContent = plan.nt;
+            
+            // Pass the passage string to the click handlers
+            otPassage.onclick = () => openReadingModal(plan.ot);
+            ntPassage.onclick = () => openReadingModal(plan.nt);
+
+            // Update button states
+            prevDayBtn.disabled = (day === 1);
+            nextDayBtn.disabled = (day === 365);
+            
+            // Update completion status
+            updateCompletionStatus(day);
+            
+            // Update theme
+            const themeClass = getThemeForPassage(plan.nt);
+            mainAppCard.classList.remove(...allThemes);
+            mainAppCard.classList.add(themeClass);
+        }
+        
+        // --- Modal & API Functions ---
+        
+        /**
+         * Opens the reading modal and fetches the passage text.
+         */
+        function openReadingModal(passage) {
+            readingModal.style.display = 'flex';
+            modalTitle.textContent = passage;
+
+            // Reset modal state
+            modalSpinner.style.display = 'flex';
+            modalContent.style.display = 'none';
+            modalError.style.display = 'none';
+            modalText.textContent = '';
+            ttsStatus.textContent = '';
+            readAloudBtn.disabled = false;
+            readAloudBtn.textContent = 'Read Aloud';
+
+            // Stop any playing audio
+            stopAudio();
+
+            // Fetch text from API
+            fetchPassageText(passage);
+        }
+
+        /**
+         * Closes the reading modal.
+         */
+        function closeReadingModal() {
+            readingModal.style.display = 'none';
+            stopAudio(); // Stop audio when closing modal
+        }
+
+        /**
+         * Fetches and displays the text for a given passage.
+         */
+        async function fetchPassageText(passage) {
+            try {
+                const response = await fetch(`${bibleApiUrl}${passage}?translation=web`);
+                if (!response.ok) {
+                    throw new Error(`Error: ${response.status} ${response.statusText}`);
+                }
+                const data = await response.json();
+                
+                // Display text and set up "Read Aloud" button
+                modalText.textContent = data.text.replace(/(\r\n|\n|\r)/gm, " "); // Clean up newlines for TTS
+                modalSpinner.style.display = 'none';
+                modalContent.style.display = 'block';
+                
+                // Set the click handler for the "Read Aloud" button
+                readAloudBtn.onclick = () => {
+                    const textToRead = modalText.textContent;
+                    if (textToRead) {
+                        handleReadAloud(textToRead);
+                    }
+                };
+
+            } catch (error) {
+                // Show error message
+                modalErrorText.textContent = `Could not load passage text: ${error.message}`;
+                modalSpinner.style.display = 'none';
+                modalError.style.display = 'block';
+            }
+        }
+        
+        /**
+         * Handles the "Read Aloud" button click.
+         */
+        async function handleReadAloud(text) {
+            if (currentAudio) {
+                stopAudio();
+                return;
+            }
+
+            readAloudBtn.disabled = true;
+            readAloudBtn.textContent = 'Loading Audio...';
+            ttsStatus.textContent = 'Generating natural voice...';
+
+            try {
+                const audioData = await fetchTTS(text);
+                const audioBlob = await decodeAndCreateBlob(audioData);
+                const audioUrl = URL.createObjectURL(audioBlob);
+                
+                currentAudio = new Audio(audioUrl);
+                
+                currentAudio.onplay = () => {
+                    readAloudBtn.textContent = 'Stop';
+                    readAloudBtn.disabled = false;
+                    ttsStatus.textContent = 'Playing...';
+                };
+                
+                currentAudio.onended = () => {
+                    stopAudio(); // Resets buttons and state
+                };
+                
+                currentAudio.onerror = () => {
+                    ttsStatus.textContent = 'Error playing audio.';
+                    stopAudio();
+                };
+                
+                currentAudio.play();
+
+            } catch (error) {
+                ttsStatus.textContent = `Error: ${error.message}`;
+                readAloudBtn.disabled = false;
+                readAloudBtn.textContent = 'Read Aloud';
+            }
+        }
+
+        /**
+         * Fetches TTS audio data from the Gemini API.
+         */
+        async function fetchTTS(textToSpeak) {
+            // The frontend now calls our secure backend endpoint
+            const response = await fetch(ttsApiEndpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ text: textToSpeak })
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.error || `Server Error: ${response.statusText}`);
+            }
+
+            const result = await response.json();
+            // The backend will now return the same structure we need
+            const part = result;
+            
+            if (part?.inlineData?.data && part?.inlineData?.mimeType.startsWith("audio/")) {
+                return part.inlineData;
+            } else {
+                throw new Error("Invalid audio data received from API.");
+            }
+        }
+
+        /**
+         * Stops any currently playing audio and resets the UI.
+         */
+        function stopAudio() {
+            if (currentAudio) {
+                currentAudio.pause();
+                currentAudio.currentTime = 0;
+                currentAudio = null;
+            }
+            if (currentAudioContext) {
+                currentAudioContext.close();
+                currentAudioContext = null;
+            }
+            if (currentSource) {
+                currentSource.disconnect();
+                currentSource = null;
+            }
+            readAloudBtn.disabled = false;
+            readAloudBtn.textContent = 'Read Aloud';
+            ttsStatus.textContent = '';
+        }
+
+        /**
+         * Decodes base64 PCM data and converts it to a WAV Blob.
+         */
+        async function decodeAndCreateBlob(apiResponse) {
+            const sampleRate = parseInt(apiResponse.mimeType.match(/rate=(\d+)/)[1], 10);
+            
+            // 1. Base64 to ArrayBuffer
+            const binaryString = atob(apiResponse.data);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            const pcmData = bytes.buffer;
+            
+            // 2. PCM to WAV Blob
+            const pcm16 = new Int16Array(pcmData);
+            const wavBlob = pcmToWav(pcm16, sampleRate);
+            return wavBlob;
+        }
+
+        /**
+         * Utility function to convert raw PCM16 data to a WAV file Blob.
+         */
+        function pcmToWav(pcmData, sampleRate) {
+            const numChannels = 1;
+            const bitsPerSample = 16;
+            const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
+            const blockAlign = numChannels * (bitsPerSample / 8);
+            const dataSize = pcmData.length * (bitsPerSample / 8);
+            const buffer = new ArrayBuffer(44 + dataSize);
+            const view = new DataView(buffer);
+
+            // RIFF header
+            writeString(view, 0, 'RIFF');
+            view.setUint32(4, 36 + dataSize, true);
+            writeString(view, 8, 'WAVE');
+            
+            // fmt chunk
+            writeString(view, 12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true); // Audio format (1 = PCM)
+            view.setUint16(22, numChannels, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, byteRate, true);
+            view.setUint16(32, blockAlign, true);
+            view.setUint16(34, bitsPerSample, true);
+            
+            // data chunk
+            writeString(view, 36, 'data');
+            view.setUint32(40, dataSize, true);
+
+            // Write PCM data
+            let offset = 44;
+            for (let i = 0; i < pcmData.length; i++, offset += 2) {
+                view.setInt16(offset, pcmData[i], true);
+            }
+
+            return new Blob([view], { type: 'audio/wav' });
+        }
+
+        function writeString(view, offset, string) {
+            for (let i = 0; i < string.length; i++) {
+                view.setUint8(offset + i, string.charCodeAt(i));
+            }
+        }
+
+        // --- Event Listeners ---
+
+        // Navigation Buttons
+        prevDayBtn.addEventListener('click', () => {
+            displayDay(currentDay - 1);
+        });
+
+        nextDayBtn.addEventListener('click', () => {
+            displayDay(currentDay + 1);
+        });
+
+        // Mark as Complete Button
+        markCompleteBtn.addEventListener('click', () => {
+            if (completedDays[currentDay]) {
+                // Un-mark as complete
+                delete completedDays[currentDay];
+            } else {
+                // Mark as complete with timestamp
+                completedDays[currentDay] = new Date().toISOString();
+            }
+            saveProgress();
+            updateCompletionStatus(currentDay);
+        });
+
+        // Jump to Today Button
+        jumpToTodayBtn.addEventListener('click', () => {
+            const today = getDayOfYear();
+            displayDay(today);
+            dayInput.value = today;
+        });
+
+        // Jump to Specific Day
+        jumpToDayBtn.addEventListener('click', () => {
+            const day = parseInt(dayInput.value, 10);
+            if (day >= 1 && day <= 365) {
+                displayDay(day);
+            }
+        });
+        
+        dayInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                jumpToDayBtn.click();
+            }
+        });
+
+        // Modal Close Buttons
+        modalCloseBtn.addEventListener('click', closeReadingModal);
+        readingModal.addEventListener('click', (e) => {
+            // Close if clicking on the dim background
+            if (e.target === readingModal) {
+                closeReadingModal();
+            }
+        });
+
+
+        // --- App Initialization ---
+        function initApp() {
+            loadProgress();
+            // Start at Day 1 instead of today
+            displayDay(1); 
+            dayInput.value = 1; 
+        }
+
+        // Run the app
+        initApp();
+    </script>
+</body>
+</html>
